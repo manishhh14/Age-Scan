@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <title>Assessment Result — Bone Age Analysis</title>
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <link href="{{ url_for('static', filename='css/styles.css') }}" rel="stylesheet" />
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+</head>
+<body class="neon-bg">
+  <div class="skeleton-bg" aria-hidden="true"></div>
+
+  <!-- Header -->
+  <nav class="navbar navbar-dark py-3 border-bottom border-light border-opacity-10">
+    <div class="container">
+      <span class="navbar-brand mb-0 h1 fs-5">🦴 Age Scan Assessment Result</span>
+    </div>
+  </nav>
+
+  <div class="container py-4">
+    <!-- Success Message -->
+    <div class="card glass-card mx-auto col-lg-10">
+      <div class="card-body">
+        <div class="text-center mb-5">
+          <div class="success-check">
+            <svg viewBox="0 0 52 52" class="checkmark">
+              <path d="M14 27 l10 10 l14 -18" fill="none" stroke="#2ecc71" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" />
+            </svg>
+          </div>
+          <h2 class="mb-2 gradient-text">Analysis Complete</h2>
+          <p class="muted" style="color: #000000;">Your bone age assessment has been processed successfully</p>
+        </div>
+
+        <!-- Key Results -->
+        <div class="row gy-3 mb-5">
+          <div class="col-md-6">
+            <div class="result-card-enhanced">
+              <div class="result-label">Predicted Bone Age</div>
+              <div class="result-value display-age">{{ prediction }} months</div>
+              <div class="result-subtext">≈ {{ (prediction / 12) | round(1) }} years</div>
+            </div>
+          </div>
+          <div class="col-md-6">
+            <div class="result-card-enhanced">
+              <div class="result-label">Maturity Status</div>
+              <div class="result-value status-badge status-{{ maturity | lower | replace('/', '-') }}">{{ maturity }}</div>
+              <div class="result-subtext mt-2">Chronological: {{ actual_age_months }} months</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- X-ray Display -->
+        <div class="row mb-5">
+          <div class="col-md-5">
+            <div class="result-card-enhanced">
+              <h6 class="mb-3">Uploaded X-ray</h6>
+              <div class="xray-3d-small">
+                <img id="resultImg" src="{{ url_for('uploads', filename=uploaded_filename) }}" alt="Patient X-ray">
+              </div>
+            </div>
+          </div>
+          <div class="col-md-7">
+            <div class="result-card-enhanced">
+              <h6 class="mb-3">Assessment Summary</h6>
+              <div class="summary-list">
+                <div class="summary-item">
+                  <span class="label">Predicted Age:</span>
+                  <span class="value">{{ prediction }} months</span>
+                </div>
+                <div class="summary-item">
+                  <span class="label">Actual Age:</span>
+                  <span class="value">{{ actual_age_months }} months</span>
+                </div>
+                <div class="summary-item">
+                  <span class="label">Normal Range:</span>
+                  <span class="value">{{ normal_low }} - {{ normal_high }} months</span>
+                </div>
+                <div class="summary-item">
+                  <span class="label">Patient Name:</span>
+                  <span class="value">{{ patient_info.Name }}</span>
+                </div>
+                <div class="summary-item">
+                  <span class="label">Gender:</span>
+                  <span class="value">{{ patient_info.Gender }}</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Comprehensive Recommendations -->
+        <div class="recommendations-section" id="recommendationsSection">
+          <!-- Will be populated by JavaScript -->
+        </div>
+
+        <!-- Action Buttons -->
+        <div class="d-flex gap-2 justify-content-center flex-wrap mt-5 pt-4 border-top border-light border-opacity-20">
+          <a class="btn btn-success btn-smooth" href="{{ url_for('download_report', filename=pdf_filename) }}">
+            📄 Download PDF Report
+          </a>
+          <button id="speakBtn" class="btn btn-outline-info btn-smooth">
+            🔊 Speak Result
+          </button>
+          <a class="btn btn-primary btn-smooth" href="/">
+            ➕ New Analysis
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // Maturity classification
+    const maturity = "{{ maturity }}";
+    const prediction = {{ prediction }};
+    const actualAge = {{ actual_age_months }};
+    const text = `Predicted bone age is {{ prediction }} months. Maturity status: {{ maturity }}. Please consult a doctor for details.`;
+    window.text = text;
+
+    // Recommendations data
+    const recommendations = {
+      "Normal": {
+        "header": "✓ Normal Development",
+        "description": "Your child's bone age is within the expected range for their chronological age. Continue regular monitoring and healthy habits.",
+        "diet": [
+          "Balanced diet with adequate calcium (dairy, leafy greens, fortified foods)",
+          "Protein-rich foods for bone and muscle growth",
+          "Vitamin D sources (fatty fish, egg yolks, fortified milk)",
+          "Fresh fruits and vegetables for overall nutrition",
+          "Whole grains for sustained energy",
+          "Limit sugary drinks and processed foods"
+        ],
+        "exercise": [
+          "Moderate physical activity for 60+ minutes daily",
+          "Weight-bearing exercises (running, jumping, sports)",
+          "Strength training 2-3 times per week",
+          "Flexibility exercises and stretching",
+          "Fun outdoor activities to encourage movement"
+        ],
+        "lifestyle": [
+          "Ensure 8-10 hours of quality sleep",
+          "Maintain healthy BMI through balanced nutrition",
+          "Regular health check-ups",
+          "Limit screen time to 2 hours per day",
+          "Encourage outdoor play and sports"
+        ]
+      },
+      "Premature": {
+        "header": "⚠️ Delayed Skeletal Maturation",
+        "description": "Your child's bone age is lower than expected. This may indicate growth delays. Consult with a pediatric endocrinologist for further evaluation.",
+        "diet": [
+          "Increased caloric intake for growth support",
+          "High-quality protein (chicken, fish, eggs, legumes)",
+          "Calcium-rich foods (milk, yogurt, cheese, broccoli)",
+          "Iron-rich foods (red meat, spinach, beans)",
+          "Zinc sources (nuts, seeds, whole grains)",
+          "Frequent, nutritious meals and healthy snacks",
+          "Consider nutritional supplementation if advised"
+        ],
+        "exercise": [
+          "Moderate physical activity tailored to current development",
+          "Focus on age-appropriate exercises",
+          "Gradual increase in intensity as maturation progresses",
+          "Swimming and low-impact activities",
+          "Coordination and balance exercises"
+        ],
+        "lifestyle": [
+          "Ensure 9-10 hours of sleep nightly",
+          "Regular pediatric endocrine consultations",
+          "Monitor growth patterns closely",
+          "Assess for underlying hormonal issues",
+          "Manage stress and emotional well-being",
+          "Keep detailed growth records"
+        ]
+      },
+      "Delayed/Post-mature": {
+        "header": "⚠️ Advanced Skeletal Maturation",
+        "description": "Your child's bone age is higher than expected. This may indicate early maturation or hormonal changes. Endocrine evaluation is recommended.",
+        "diet": [
+          "Balanced, age-appropriate caloric intake",
+          "Adequate but not excessive protein",
+          "Calcium and vitamin D for bone health",
+          "Whole grains and fiber for digestive health",
+          "Fruits and vegetables for micronutrients",
+          "Limited processed and sugary foods",
+          "Avoid excess sodium intake"
+        ],
+        "exercise": [
+          "Regular, age-appropriate physical activity",
+          "60+ minutes of moderate activity daily",
+          "Variety of sports and recreational activities",
+          "Strength and flexibility training",
+          "Avoid excessive intense training"
+        ],
+        "lifestyle": [
+          "Ensure 8-9 hours of quality sleep",
+          "Evaluation by pediatric endocrinologist",
+          "Screen for hormonal imbalances",
+          "Monitor development progression",
+          "Support emotional adjustment",
+          "Maintain healthy BMI",
+          "Regular medical follow-ups every 3-6 months"
+        ]
+      }
+    };
+
+    // Populate recommendations
+    const recData = recommendations[maturity];
+    if (recData) {
+      const section = document.getElementById('recommendationsSection');
+      let html = `
+        <h4 class="mb-4 mt-5 pt-3 border-top border-light border-opacity-20">
+          <span class="gradient-text">${recData.header}</span>
+        </h4>
+        <p class="muted mb-4">${recData.description}</p>
+        
+        <div class="row gy-4">
+          <div class="col-md-4">
+            <div class="rec-card">
+              <h6 class="rec-title">🍎 Nutrition & Diet</h6>
+              <ul class="rec-list">
+      `;
+      recData.diet.forEach(item => {
+        html += `<li>${item}</li>`;
+      });
+      html += `
+              </ul>
+            </div>
+          </div>
+          <div class="col-md-4">
+            <div class="rec-card">
+              <h6 class="rec-title">🏃 Exercise & Activity</h6>
+              <ul class="rec-list">
+      `;
+      recData.exercise.forEach(item => {
+        html += `<li>${item}</li>`;
+      });
+      html += `
+              </ul>
+            </div>
+          </div>
+          <div class="col-md-4">
+            <div class="rec-card">
+              <h6 class="rec-title">😴 Lifestyle & Health</h6>
+              <ul class="rec-list">
+      `;
+      recData.lifestyle.forEach(item => {
+        html += `<li>${item}</li>`;
+      });
+      html += `
+              </ul>
+            </div>
+          </div>
+        </div>
+      `;
+      section.innerHTML = html;
+    }
+  </script>
+  <script src="{{ url_for('static', filename='js/scripts.js') }}"></script>
+</body>
+</html>

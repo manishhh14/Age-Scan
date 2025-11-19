@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <title>AGE SCAN - AI Medical Analysis</title>
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <link href="{{ url_for('static', filename='css/styles.css') }}" rel="stylesheet" />
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+</head>
+<body class="neon-bg">
+  <div class="skeleton-bg" aria-hidden="true"></div>
+
+  <!-- Header -->
+  <nav class="navbar navbar-dark py-3 border-bottom border-light border-opacity-10">
+    <div class="container">
+      <span class="navbar-brand mb-0 h1 fs-5">🦴 Medical AI - Bone Age Assessment</span>
+    </div>
+  </nav>
+
+  <div class="container py-5">
+    <div class="card glass-card mx-auto col-lg-7">
+      <div class="card-body">
+        <div class="text-center mb-4">
+          <h1 class="title gradient-text">AGE SCAN</h1>
+          <p class="muted lead" style="color: #000000;">Deep Learning Model For Skeleton Growth</p>
+          <div class="info-badge" style="color: #000000;">📋 Upload a left-hand X-ray for analysis</div>
+        </div>
+
+        <form id="uploadForm" action="/" method="POST" enctype="multipart/form-data">
+          <!-- Patient Info Section -->
+          <div class="form-section">
+            <h5 class="section-title">Patient Information</h5>
+            
+            <div class="mb-3">
+              <label class="form-label fw-500">Patient Name (optional)</label>
+              <input class="form-control form-control-smooth" type="text" name="patient_name" placeholder="Enter patient's name">
+            </div>
+
+            <div class="row g-3 mb-3">
+              <div class="col-md-4">
+                <label class="form-label fw-500">Age</label>
+                <input id="ageInput" name="patient_age" class="form-control form-control-smooth" type="text" placeholder="e.g., 8.5 or 102m" required>
+                <small class="form-text">Years (8.5) or months (102m)</small>
+              </div>
+              <div class="col-md-4">
+                <label class="form-label fw-500">Gender</label>
+                <select name="patient_gender" class="form-select form-select-smooth">
+                  <option value="Male">Male</option>
+                  <option value="Female">Female</option>
+                  <option value="N/A">Other</option>
+                </select>
+              </div>
+              <div class="col-md-4">
+                <label class="form-label fw-500">Doctor (optional)</label>
+                <input class="form-control form-control-smooth" type="text" name="patient_doctor" placeholder="Doctor name">
+              </div>
+            </div>
+
+            <div class="mb-3">
+              <label class="form-label fw-500">Reference ID (optional)</label>
+              <input class="form-control form-control-smooth" type="text" name="patient_ref" placeholder="Patient ID or reference number">
+            </div>
+          </div>
+
+          <!-- Image Upload Section -->
+          <div class="form-section">
+            <h5 class="section-title">X-Ray Upload</h5>
+            
+            <div class="upload-area">
+              <input id="fileInput" class="form-control form-control-lg" type="file" name="file" accept="image/*" required />
+              <small class="form-text mt-2">Supported formats: PNG, JPG, JPEG, JFIF (Max 10MB)</small>
+            </div>
+
+            <div class="preview-wrap mt-4">
+              <div id="xray3d" class="xray-3d">
+                <img id="previewImg" class="preview-img" src="" alt="X-ray Preview" style="display:none;">
+                <div class="preview-placeholder" id="previewPlaceholder">
+                  <div class="text-center">
+                    <div class="fs-4 mb-2">📷</div>
+                    <p class="muted" style="color: #000000;">Image preview will appear here</p>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Action Buttons -->
+          <div class="d-grid gap-2 mt-5">
+            <button id="predictBtn" class="btn btn-primary btn-lg btn-smooth" type="submit">
+              <span class="spinner-border spinner-border-sm me-2 d-none" id="loadingSpinner" role="status" aria-hidden="true"></span>
+              🚀 Analyze & Predict
+            </button>
+          </div>
+        </form>
+
+        <hr class="my-4 border-light border-opacity-20">
+        
+        <!-- Quick Tips -->
+        <div class="tips-box">
+          <h6 class="mb-3" style="color: #000000;">💡 Tips for Best Results</h6>
+          <ul class="list-unstyled small muted" style="color: #000000;">
+            <li>✓ Ensure X-ray is clear and properly focused on hand</li>
+            <li>✓ Include all fingers from wrist to fingertips</li>
+            <li>✓ Use left hand X-ray (as per standard protocol)</li>
+            <li>✓ Avoid blurry or overexposed images</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Floating Assistant -->
+  <div class="assistant-bubble">
+    <div class="assistant-inner">
+      <div class="assistant-icon">🤖</div>
+      <div class="assistant-text">Quality X-ray = Accurate Results</div>
+    </div>
+  </div>
+
+  <script src="{{ url_for('static', filename='js/scripts.js') }}"></script>
+</body>
+</html>
